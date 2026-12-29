@@ -1,0 +1,35 @@
+# Tests a draft of Song2BB Studio 2 on a real Mac and makes its DMG.
+# Copy to .github/workflows/mac-test.yml in Song2BB-Releases, with mac-test.sh in the main folder. No source code is needed.
+name: Mac test
+run-name: Mac test ${{ inputs.version }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the draft, such as 2.0.1
+        required: true
+permissions:
+  # Needed to read a draft and to add the DMG to it.
+  contents: write
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Get the test script
+        run: gh api "repos/$GH_REPO/contents/mac-test.sh" -H "Accept: application/vnd.github.raw" > mac-test.sh
+      - name: Test the app and make the DMG
+        run: bash mac-test.sh "$VERSION"
+      - name: Keep the pictures and logs
+        if: always()
+        run: ls -la results || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-test-${{ inputs.version }}
+          path: results
+          retention-days: 14
