@@ -21,7 +21,8 @@ jobs:
       VERSION: ${{ inputs.version }}
     steps:
       - name: Get the test script
-        run: gh api "repos/$GH_REPO/contents/mac-test.sh" -H "Accept: application/vnd.github.raw" > mac-test.sh
+        run: |
+          gh api "repos/$GH_REPO/contents/mac-test.sh" -H "Accept: application/vnd.github.raw" > mac-test.sh
       - name: Test the app and make the DMG
         run: bash mac-test.sh "$VERSION"
       - name: Keep the pictures and logs
